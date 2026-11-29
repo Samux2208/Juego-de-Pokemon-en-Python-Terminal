@@ -146,6 +146,64 @@ class Equipo:
         self.__pokemon.insert(0, pokemon)
         return True
 
+    def intercambiar_en_equipo(self, indice_a: int, indice_b: int) -> bool:
+        '''Intercambia las posiciones de dos Pokémon dentro del equipo activo.
+
+        Args:
+            indice_a: Índice del primer Pokémon en el equipo activo.
+            indice_b: Índice del segundo Pokémon en el equipo activo.
+
+        Returns:
+            bool: `True` si se realizó el intercambio; `False` si los índices
+                no son válidos o son iguales.
+        '''
+        if (
+            isinstance(indice_a, bool)
+            or isinstance(indice_b, bool)
+            or not isinstance(indice_a, int)
+            or not isinstance(indice_b, int)
+        ):
+            return False
+
+        n = len(self.__pokemon)
+        if not (0 <= indice_a < n and 0 <= indice_b < n) or indice_a == indice_b:
+            return False
+
+        self.__pokemon[indice_a], self.__pokemon[indice_b] = (
+            self.__pokemon[indice_b],
+            self.__pokemon[indice_a],
+        )
+        return True
+
+    def intercambiar_en_pc(self, indice_a: int, indice_b: int) -> bool:
+        '''Intercambia las posiciones de dos Pokémon dentro de la caja del PC.
+
+        Args:
+            indice_a: Índice del primer Pokémon en el almacenamiento del PC.
+            indice_b: Índice del segundo Pokémon en el almacenamiento del PC.
+
+        Returns:
+            bool: `True` si se realizó el intercambio; `False` si los índices
+                no son válidos o son iguales.
+        '''
+        if (
+            isinstance(indice_a, bool)
+            or isinstance(indice_b, bool)
+            or not isinstance(indice_a, int)
+            or not isinstance(indice_b, int)
+        ):
+            return False
+
+        n = len(self.__pc)
+        if not (0 <= indice_a < n and 0 <= indice_b < n) or indice_a == indice_b:
+            return False
+
+        self.__pc[indice_a], self.__pc[indice_b] = (
+            self.__pc[indice_b],
+            self.__pc[indice_a],
+        )
+        return True
+
     def almacenar_en_pc(self, pokemon) -> None:
         '''Guarda directamente un Pokémon en el PC (ej. al capturar con equipo lleno).
 

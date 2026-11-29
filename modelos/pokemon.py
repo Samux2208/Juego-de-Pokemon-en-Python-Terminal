@@ -329,7 +329,11 @@ class Pokemon:
             "exp_actual": self.exp_actual,
             "salud_actual": self.salud_actual,
             "estado_alterado": self.estado_alterado,
-            "movimientos": [atq.nombre for atq in self.movimientos],
+            # Guarda nombre y PP actuales para conservarlos al cargar la partida
+            "movimientos": [
+                {"nombre": atq.nombre, "pp": atq.pp}
+                for atq in self.movimientos
+            ],
         }
 
     @classmethod
@@ -339,13 +343,28 @@ class Pokemon:
             datos.get("exp_actual", pokemon.exp_actual),
             exp_para_nivel(pokemon.nivel),
         )
-        movimientos_validos = [
-            DICCIONARIO_MOVIMIENTOS[m]
-            for m in datos.get("movimientos", [])
-            if m in DICCIONARIO_MOVIMIENTOS
-        ]
+
+        movimientos_validos = []
+        for item in datos.get("movimientos", [])[:4]:
+            # Soporta tanto el nuevo formato {"nombre": ..., "pp": ...} como str antiguo
+            if isinstance(item, dict):
+                nombre_mov = item.get("nombre")
+                pp_guardado = item.get("pp")
+            else:
+                nombre_mov = item
+                pp_guardado = None
+
+            if nombre_mov in DICCIONARIO_MOVIMIENTOS:
+                mov = DICCIONARIO_MOVIMIENTOS[nombre_mov]
+                if pp_guardado is not None:
+                    try:
+                        mov.pp = max(0, min(mov.pp_max, int(pp_guardado)))
+                    except (TypeError, ValueError):
+                        pass
+                movimientos_validos.append(mov)
+
         if movimientos_validos:
-            pokemon.movimientos = movimientos_validos[:4]
+            pokemon.movimientos = movimientos_validos
 
         salud = datos.get("salud_actual", pokemon.salud_maxima)
         pokemon.salud_actual = max(0, min(int(salud), pokemon.salud_maxima))

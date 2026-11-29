@@ -78,11 +78,14 @@ def _gestionar_captura(
 
     apodo = solicitar_apodo(salvaje.especie)
 
+    # Conserva la naturaleza original del salvaje para mantener sus estadísticas Gen III
     capturado = PokemonAtrapado(
         salvaje.especie,
         salvaje.nivel,
+        naturaleza=getattr(salvaje, "naturaleza", None),
         entrenador=nombre_entrenador,
         apodo=apodo,
+        ruta=getattr(salvaje, "ruta", None),
     )
     capturado.salud_actual = salvaje.salud_actual
     capturado.exp_actual = salvaje.exp_actual

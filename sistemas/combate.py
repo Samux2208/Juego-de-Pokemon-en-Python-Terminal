@@ -351,9 +351,19 @@ def _notificar_derrota_si_no_hay_recursos(equipo, mochila) -> None:
         )
 
 
-def _ganar_experiencia(pokemon, rival) -> None:
-    '''Otorga experiencia al vencer a un rival y narra subidas de nivel.'''
-    exp_ganada = calcular_exp_ganada(rival)
+def _ganar_experiencia(pokemon, rival, es_entrenador: bool = False) -> None:
+    '''Otorga experiencia al vencer a un rival y narra subidas de nivel.
+
+    Aplica el multiplicador de 1.5x en combates contra entrenadores a través
+    de `calcular_exp_ganada`.
+
+    Args:
+        pokemon: Instancia del Pokémon aliado que recibe la experiencia.
+        rival: Instancia del Pokémon derrotado.
+        es_entrenador: `True` si el combate es contra un entrenador; `False`
+            si es contra un Pokémon salvaje.
+    '''
+    exp_ganada = calcular_exp_ganada(rival, es_entrenador=es_entrenador)
     pokemon.exp_actual += exp_ganada
     imprimir_con_retraso(
         f" ✨ ¡{pokemon.nombre_visible} ganó {exp_ganada} puntos de EXP!\n"
@@ -364,7 +374,14 @@ def _ganar_experiencia(pokemon, rival) -> None:
         time.sleep(1.0)
 
 
-def _turno_combate(equipo, rival, mochila, capturable: bool, nombre_entrenador: str):
+def _turno_combate(
+    equipo,
+    rival,
+    mochila,
+    capturable: bool,
+    nombre_entrenador: str,
+    es_entrenador: bool = False,
+):
     '''Ejecuta una ronda de combate respetando prioridades y velocidad Gen III.
 
     Args:
@@ -373,6 +390,8 @@ def _turno_combate(equipo, rival, mochila, capturable: bool, nombre_entrenador: 
         mochila: Instancia de `Mochila` del jugador.
         capturable: `True` en encuentros salvajes; `False` contra entrenadores.
         nombre_entrenador: Nombre del entrenador jugador.
+        es_entrenador: `True` para aplicar la bonificación de EXP (1.5x) de
+            combate contra entrenador.
 
     Returns:
         str | None: `'capturado'`, `'huida'`, o `None` para continuar.
@@ -427,7 +446,7 @@ def _turno_combate(equipo, rival, mochila, capturable: bool, nombre_entrenador: 
                 if defensor.salud_actual <= 0:
                     imprimir_con_retraso(f"\n 💀 ¡{defensor.nombre_visible} se debilitó!")
                     if defensor is rival:
-                        _ganar_experiencia(jugador, rival)
+                        _ganar_experiencia(jugador, rival, es_entrenador=es_entrenador)
                     else:
                         siguiente = _elegir_pokemon_activo(equipo)
                         if siguiente:
@@ -442,7 +461,7 @@ def _turno_combate(equipo, rival, mochila, capturable: bool, nombre_entrenador: 
                     if combatiente.salud_actual <= 0:
                         print(f"\n 💀 ¡{combatiente.nombre_visible} se debilitó!")
                         if combatiente is rival:
-                            _ganar_experiencia(jugador, rival)
+                            _ganar_experiencia(jugador, rival, es_entrenador=es_entrenador)
                         else:
                             siguiente = _elegir_pokemon_activo(equipo)
                             if siguiente:
@@ -527,6 +546,7 @@ def combatir_salvaje(equipo, mochila, salvaje, nombre_entrenador: str) -> bool:
             mochila,
             capturable=True,
             nombre_entrenador=nombre_entrenador,
+            es_entrenador=False,
         )
         if resultado:
             for p in equipo.pokemon:
@@ -587,6 +607,7 @@ def combatir_entrenador(equipo, mochila, npc, nombre_entrenador: str) -> bool:
                 mochila,
                 capturable=False,
                 nombre_entrenador=nombre_entrenador,
+                es_entrenador=True,
             )
 
         if not any(p.salud_actual > 0 for p in equipo.pokemon):
