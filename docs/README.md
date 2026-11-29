@@ -75,6 +75,7 @@ pokemon_frlg/
 │   ├── DIAGRAMA_CLASES_ENTREGA1.jpg
 |   └── AVANCES.md
 ├── interfaz/                # Capa de presentación e interacción en consola
+|   ├── captura_ui.py
 │   ├── inicio.py
 │   ├── menus.py
 │   ├── demo_entrega1.py
