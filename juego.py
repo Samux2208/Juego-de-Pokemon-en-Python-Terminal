@@ -17,7 +17,7 @@ from interfaz.menus import (
     zona_segura,
     menu_rutas,
 )
-from interfaz.pokedex_ui import ficha_pokemon
+from interfaz.resumen_pokemon import ficha_pokemon
 
 
 def iniciar_juego() -> None:

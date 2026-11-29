@@ -43,10 +43,10 @@ def _validar_tipos() -> None:
     '''Valida que los tipos presentes en TABLA_TIPOS existan en TIPOS.
 
     Revisa tanto los tipos atacantes como los tipos defensores registrados
-    en la tabla de efectividades[cite: 1, 4].
+    en la tabla de efectividades.
 
     Raises:
-        ValueError: Si se encuentra algún tipo fuera de TIPOS[cite: 4].
+        ValueError: Si se encuentra algún tipo fuera de TIPOS.
     '''
     for tipo_ataque, defensores in TABLA_TIPOS.items():
         if tipo_ataque not in TIPOS:
@@ -112,20 +112,87 @@ def _validar_pokedex() -> None:
 
 
 def _validar_rutas() -> None:
-    '''Valida que todas las especies en las rutas existan en la Pokédex.
+    '''Valida la estructura, niveles, pesos y especies de cada ruta en `RUTAS`.
 
-    Recorre cada ruta definida en RUTAS y verifica que cada especie del
-    pool salvaje esté presente en DICCIONARIO_POKEMON.
+    Soporta entradas en `ruta["pool"]` tanto como diccionarios
+    `{"especie": str, "peso": int | float}` como cadenas de texto (`str`).
 
     Raises:
-        ValueError: Si alguna ruta contiene una especie inexistente.
+        ValueError: Si alguna ruta o entrada de su `pool` no es válida o
+            referencia una especie inexistente en `DICCIONARIO_POKEMON`.
     '''
-    for ruta in RUTAS:
-        for especie in ruta.get("pool", []):
+    for idx, ruta in enumerate(RUTAS, start=1):
+        nombre_ruta = ruta.get("nombre", f"Ruta #{idx}")
+
+        # Valida rango de niveles (min, max)
+        niveles = ruta.get("niveles")
+        if not isinstance(niveles, (tuple, list)) or len(niveles) != 2:
+            raise ValueError(f"Rango de niveles inválido en '{nombre_ruta}': {niveles!r}")
+
+        nivel_min, nivel_max = niveles
+        if (
+            isinstance(nivel_min, bool)
+            or isinstance(nivel_max, bool)
+            or not isinstance(nivel_min, int)
+            or not isinstance(nivel_max, int)
+            or nivel_min < 1
+            or nivel_max > 100
+            or nivel_min > nivel_max
+        ):
+            raise ValueError(
+                f"Niveles fuera de rango en '{nombre_ruta}': ({nivel_min}, {nivel_max})"
+            )
+
+        # Valida variación de nivel opcional si está presente
+        if "variacion_nivel" in ruta:
+            var_nv = ruta["variacion_nivel"]
+            if isinstance(var_nv, bool) or not isinstance(var_nv, int) or var_nv < 0:
+                raise ValueError(
+                    f"'variacion_nivel' inválida en '{nombre_ruta}': {var_nv!r}"
+                )
+
+        # Valida peso de la ruta opcional si está presente
+        if "peso_ruta" in ruta:
+            peso_ruta = ruta["peso_ruta"]
+            if (
+                isinstance(peso_ruta, bool)
+                or not isinstance(peso_ruta, (int, float))
+                or peso_ruta <= 0
+            ):
+                raise ValueError(
+                    f"'peso_ruta' inválido en '{nombre_ruta}': {peso_ruta!r}"
+                )
+
+        # Valida cada entrada del pool de especies salvajes
+        pool = ruta.get("pool", [])
+        if not isinstance(pool, list) or not pool:
+            raise ValueError(f"El pool de '{nombre_ruta}' está vacío o no es una lista.")
+
+        for entrada in pool:
+            if isinstance(entrada, dict):
+                especie = entrada.get("especie")
+                peso = entrada.get("peso", 1)
+                if (
+                    isinstance(peso, bool)
+                    or not isinstance(peso, (int, float))
+                    or peso <= 0
+                ):
+                    raise ValueError(
+                        f"Peso inválido para '{especie}' en '{nombre_ruta}': {peso!r}"
+                    )
+            elif isinstance(entrada, str):
+                especie = entrada
+            else:
+                raise ValueError(
+                    f"Entrada de pool inválida en '{nombre_ruta}': {entrada!r}"
+                )
+
+            if not isinstance(especie, str) or not especie.strip():
+                raise ValueError(f"Especie vacía o inválida en '{nombre_ruta}'.")
+
             if especie not in DICCIONARIO_POKEMON:
                 raise ValueError(
-                    f"La ruta '{ruta.get('nombre', 'Sin nombre')}' "
-                    f"incluye una especie inexistente: '{especie}'."
+                    f"Especie '{especie}' en '{nombre_ruta}' no existe en DICCIONARIO_POKEMON."
                 )
 
 

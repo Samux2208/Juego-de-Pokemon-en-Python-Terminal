@@ -82,6 +82,8 @@ Durante el desarrollo enfrentamos varios retos técnicos que resolvimos mediante
 * Se unificó el uso de Poké Balls, medicinas y piedras evolutivas con `Objeto.usar(contexto)`, sin ramificar por clase durante el uso de ítems.
 * Se añadió el desafío final de Brock en el Gimnasio Plateada. La victoria entrega y guarda la Medalla Roca; caer ante el líder anuncia la derrota.
 * Se agregó `python -m tests.test_entrega2` para verificar herencia, objetos, daño/recuperación, resultados del gimnasio y guardado atómico de subclases.
+* Cambio de interfaz y mejor estilizada (en proceso).
+
 
 ### Quién hizo qué
 * **Samux2208 y Adrian Fernando Caicedo:** Trabajo en equipo sobre la jerarquía Pokémon, persistencia, polimorfismo de objetos, flujo del gimnasio, pruebas automatizadas y documentación.
@@ -92,7 +94,7 @@ Durante el desarrollo enfrentamos varios retos técnicos que resolvimos mediante
 * La carga de datos debía coordinar atributos de varios niveles de herencia; la solución delega la construcción por `super()` y mantiene los datos específicos de cada subclase.
 
 ### Qué sigue
-* Ejecutar la aventura completa en terminal y hacer un playtest cronometrado de menos de ocho minutos.
+* Ejecutar la aventura completa en terminal y hacer un juego secuencial de rutas bloquedas y de descubrimiento
 * Ajustar la dificultad de Brock y los textos después del playtest, sin añadir dependencias externas.
 * Ejecutar `python -m tests.test_entrega2` y verificar el guardado/carga en el equipo de presentación.
 * Implementar habilidades de cada pokémon y mejor progresión para añadir varios Gimnasios y mejor aleatoriedad.

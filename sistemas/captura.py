@@ -1,102 +1,111 @@
+'''Mecánica de captura de Pokémon salvajes para Pokémon Gen III.
+
+Calcula la probabilidad oficial de Tercera Generación (Rojo Fuego / Verde Hoja),
+construye la instancia de `PokemonAtrapado` y actualiza el `Equipo` (activo o PC)
+delegando la presentación y entradas de usuario a `interfaz.captura_ui`.
+'''
+
+import copy
 import random
-import time
-from servicios.catalogos import DICCIONARIO_POKEMON
+from interfaz.captura_ui import (
+    elegir_accion_equipo_lleno,
+    mostrar_animacion_agitamientos,
+    mostrar_resumen_captura,
+    solicitar_apodo,
+)
 from modelos.pokemon import PokemonAtrapado
-from interfaz.mensajes import imprimir_con_retraso
+from servicios.catalogos import DICCIONARIO_POKEMON
 
-# == MECÁNICA DE CAPTURA DE POKéMON ==========================
-# _gestionar_captura() | Ejecuta la fórmula Gen III, simula agitamientos y gestiona el destino.
-# ============================================================
+# Multiplicadores oficiales de estado alterado en Gen III para el valor 'a'
+_BONUS_ESTADO_CAPTURA = {
+    "sleep": 1.5,
+    "freeze": 1.5,
+    "paralysis": 1.25,
+    "burn": 1.25,
+    "poison": 1.25,
+}
 
-def _gestionar_captura(salvaje, equipo, mochila, bonus_ball=1.0,
-                       nombre_entrenador="Entrenador"):
-    '''Gestiona el intento de captura con la fórmula oficial de Gen III (Rojo Fuego).
-    
-    Calcula el ratio modificado según los PS restantes, el ratio oficial de la especie
-    en DICCIONARIO_POKEMON y el bonus de la Poké Ball; simula los 4 agitamientos y
-    transfiere el Pokémon capturado al equipo activo o al PC.
+
+def _gestionar_captura(
+    salvaje,
+    equipo,
+    mochila,
+    bonus_ball: float = 1.0,
+    nombre_entrenador: str = "Entrenador",
+) -> bool:
+    '''Gestiona un intento de captura contra un Pokémon salvaje con reglas Gen III.
+
+    Args:
+        salvaje: Instancia de `PokemonSalvaje` objetivo de la captura.
+        equipo: Instancia de `Equipo` del jugador.
+        mochila: Instancia de `Mochila` del jugador.
+        bonus_ball: Multiplicador de la Poké Ball utilizada (por defecto `1.0`).
+        nombre_entrenador: Nombre del entrenador que captura al Pokémon.
+
+    Returns:
+        bool: `True` si el Pokémon fue capturado; `False` si se liberó.
     '''
-    # Obtenemos el ratio oficial de la especie (3 a 255) y los PS del salvaje
     ratio_especie = DICCIONARIO_POKEMON[salvaje.especie]["ratio_captura"]
     ps_max = max(1, salvaje.salud_maxima)
     ps_act = max(1, salvaje.salud_actual)
 
-    # Fórmula oficial de Gen III para el valor de captura modificado 'a'
-    a = int(((3 * ps_max - 2 * ps_act) * ratio_especie * bonus_ball) / (3 * ps_max))
+    estado = getattr(salvaje, "estado_alterado", None)
+    bonus_estado = _BONUS_ESTADO_CAPTURA.get(estado, 1.0)
+
+    # Fórmula oficial de Gen III para el valor modificado 'a'
+    a = int(
+        (((3 * ps_max - 2 * ps_act) * ratio_especie * bonus_ball) / (3 * ps_max))
+        * bonus_estado
+    )
     a = max(1, a)
 
-    # Evaluación de los 4 agitamientos oficiales de la Poké Ball
     if a >= 255:
-        agitamientos = 4  # Captura garantizada sin necesidad de agitamientos
+        agitamientos = 4
     else:
-        # Umbral oficial 'b' de Pokémon Rojo Fuego (escala de 0 a 65535)
         b = int(1048560 / ((16711680 / a) ** 0.25))
         agitamientos = 0
         for _ in range(4):
             if random.randint(0, 65535) < b:
                 agitamientos += 1
             else:
-                break  # Se libera en cuanto falla una comprobación
+                break
 
-    # Narración visual de los movimientos de la Poké Ball en combate
-    for _ in range(min(3, agitamientos)):
-        imprimir_con_retraso(" *La Poké Ball se mueve...*\n")
-        time.sleep(.6)
+    nombre_pkmn = getattr(salvaje, "nombre_visible", salvaje.especie)
+    mostrar_animacion_agitamientos(nombre_pkmn, agitamientos)
 
     if agitamientos < 4:
-        mensajes_escape = [
-            f" ¡Oh no! ¡{salvaje.nombre} se ha liberado!",
-            f" ¡Qué pena! ¡Parecía que {salvaje.nombre} estaba atrapado!",
-            f" ¡Aaargh! ¡Casi lo tenías!",
-            f" ¡Uy! ¡{salvaje.nombre} se escapó por los pelos!",
-        ]
-        imprimir_con_retraso(f"{mensajes_escape[agitamientos]}\n")
         return False
 
-    # ¡Captura exitosa! (Superó las 4 comprobaciones)
-    imprimir_con_retraso(f" ¡Ya está! ¡{salvaje.especie} ha sido atrapado! 🎉\n")
+    apodo = solicitar_apodo(salvaje.especie)
 
-    # Solicitud opcional de apodo (validando entre 1 y 15 caracteres)
-    apodo = None
-    if input(f" ¡Capturaste a {salvaje.especie}! ¿Quieres ponerle un apodo? [s/N]: ").strip().lower() == "s":
-        apodo = input(" Escribe el apodo (máximo 15 caracteres): ").strip()
-        while not apodo or len(apodo) > 15:
-            apodo = input(" Apodo inválido. Introduce entre 1 y 15 caracteres: ").strip()
-
-    # Creamos la instancia de PokemonAtrapado conservando su estado de salud y EXP
     capturado = PokemonAtrapado(
-        salvaje.especie, salvaje.nivel,
+        salvaje.especie,
+        salvaje.nivel,
         entrenador=nombre_entrenador,
-        apodo=apodo
+        apodo=apodo,
     )
     capturado.salud_actual = salvaje.salud_actual
     capturado.exp_actual = salvaje.exp_actual
+    capturado.estado_alterado = getattr(salvaje, "estado_alterado", None)
+    capturado.turnos_estado = getattr(salvaje, "turnos_estado", 0)
+    if getattr(salvaje, "movimientos", None):
+        capturado.movimientos = copy.deepcopy(salvaje.movimientos)
 
-    # Si hay espacio en el equipo (< 6), entra directamente
     if equipo.agregar(capturado):
-        print(f" {capturado.nombre_visible} se unió a tu equipo.")
+        mostrar_resumen_captura(capturado, "Equipo activo")
         return True
 
-    # Si el equipo está lleno (6/6), el jugador decide si enviarlo al PC o reemplazar
-    print("\n🎒 ¡Tu equipo está lleno! ¿Qué quieres hacer?")
-    print(" [1] 💻 Enviar al PC  |  [2] 🔄 Reemplazar un Pokémon del equipo")
     while True:
-        op = input("\n 👉 Elige una opción (1 o 2): ").strip()
-        if op == "1":
+        accion, indice = elegir_accion_equipo_lleno(equipo, capturado)
+        if accion == "pc":
             equipo.almacenar_en_pc(capturado)
-            print(f"\n💻 ¡Listo! {capturado.nombre_visible} fue enviado al PC.")
+            mostrar_resumen_captura(capturado, "Sistema de Almacenamiento (PC de Bill)")
             return True
-        if op == "2":
-            print("\n📋 Tu equipo actual:")
-            for i, pokemon in enumerate(equipo.pokemon, start=1):
-                print(f" [{i}] 🐾 {pokemon.nombre_visible} Nv.{pokemon.nivel}")
-            try:
-                i = int(input("\n🔄 Escribe el número del Pokémon a reemplazar: ")) - 1
-            except ValueError:
-                print("⚠️ Por favor, ingresa solo un número válido.")
-                continue
-            if equipo.reemplazar(i, capturado):
-                print(f"\n✨ ¡Cambio realizado! {capturado.nombre_visible} ocupa el lugar en el equipo; "
-                      "💻 el Pokémon anterior fue enviado al PC.")
+        if accion == "reemplazar" and indice is not None:
+            reemplazado = equipo.pokemon[indice]
+            if equipo.reemplazar(indice, capturado):
+                mostrar_resumen_captura(
+                    capturado,
+                    f"Equipo (posición #{indice + 1}; {reemplazado.nombre_visible} pasó al PC)",
+                )
                 return True
-        print("❌ Opción no válida. Intenta de nuevo.")

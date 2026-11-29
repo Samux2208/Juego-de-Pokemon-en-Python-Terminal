@@ -78,7 +78,7 @@ pokemon_frlg/
 │   ├── inicio.py
 │   ├── menus.py
 │   ├── demo_entrega1.py
-│   ├── pokedex_ui.py
+│   ├── resumen_pokemon.py
 │   └── mensajes.py
 ├── modelos/                 # Entidades POO con encapsulamiento y polimorfismo
 │   ├── pokemon.py           # Jerarquía multinivel: Pokemon -> Capturable -> Salvaje/Atrapado
