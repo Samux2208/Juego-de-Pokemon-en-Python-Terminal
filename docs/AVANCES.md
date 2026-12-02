@@ -27,8 +27,8 @@
 
 ### Quién hizo qué
 * **Samux2208 / Adrian Fernando Caicedo:** Configuración inicial del repositorio (`F744EE7`), implementación de la base en `game.py` (`30ba1a9`), reestructuración a POO v2 (`25e9b84`), refactorización modular Gen III (`696662f`) y actualización de guardado (`92365c5`).
-* **[Nombre del integrante 2]:** [Actividad realizada y archivo trabajado, ej. diseño de menús o pruebas].
-* **[Nombre del integrante 3]:** [Actividad realizada y archivo trabajado, ej. diagramas o documentación].
+* **Samuel Castañeda:** [Actividad realizada y archivo trabajado, ej. diseño de menús o pruebas].
+* **Adrián Caicedo:** [Actividad realizada y archivo trabajado, ej. diagramas o documentación].
 
 ---
 
