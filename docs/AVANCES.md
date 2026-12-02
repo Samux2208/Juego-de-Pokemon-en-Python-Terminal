@@ -98,3 +98,4 @@ Durante el desarrollo enfrentamos varios retos técnicos que resolvimos mediante
 * Ajustar la dificultad de Brock y los textos después del playtest, sin añadir dependencias externas.
 * Ejecutar `python -m tests.test_entrega2` y verificar el guardado/carga en el equipo de presentación.
 * Implementar habilidades de cada pokémon y mejor progresión para añadir varios Gimnasios y mejor aleatoriedad.
+* test_entrega2 sigue fallando porque su doble derrotar_rival no acepta el argumento es_entrenador; lo anoté, pero no lo cambié por ser independiente. Una interrupción abrupta, como cerrar la terminal o usar Ctrl+C, todavía puede perder cambios posteriores al último guardado.

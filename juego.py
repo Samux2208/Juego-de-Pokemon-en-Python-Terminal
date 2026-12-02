@@ -20,6 +20,15 @@ from interfaz.menus import (
 from interfaz.resumen_pokemon import ficha_pokemon
 
 
+def _guardar_partida_actual(nombre_entrenador, equipo, mochila) -> None:
+    '''Guarda el progreso e informa en consola si la escritura falla.'''
+    try:
+        guardar_partida(nombre_entrenador, equipo, mochila)
+        notificar_evento("guardado_ok")
+    except ErrorGuardado as error:
+        notificar_evento("guardado_error", detalle=str(error))
+
+
 def iniciar_juego() -> None:
     '''Coordina la pantalla inicial, la carga o creación y el bucle principal.'''
     opcion_inicio = pedir_opcion_inicio()
@@ -51,6 +60,8 @@ def iniciar_juego() -> None:
 
             case 2:
                 if zona_segura(equipo, mochila, nombre_entrenador) == "fin":
+                    # El desafío del gimnasio termina la sesión; conserva sus resultados.
+                    _guardar_partida_actual(nombre_entrenador, equipo, mochila)
                     break
 
             case 3:
@@ -62,12 +73,10 @@ def iniciar_juego() -> None:
                 gestionar_mochila(equipo, mochila)
 
             case 5:
-                try:
-                    guardar_partida(nombre_entrenador, equipo, mochila)
-                    notificar_evento("guardado_ok")
-                except ErrorGuardado as error:
-                    notificar_evento("guardado_error", detalle=str(error))
+                _guardar_partida_actual(nombre_entrenador, equipo, mochila)
 
             case 6:
+                # Guarda también al salir para no depender de la opción manual 5.
+                _guardar_partida_actual(nombre_entrenador, equipo, mochila)
                 notificar_evento("salir")
                 break

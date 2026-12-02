@@ -61,10 +61,36 @@ def _validar_pokemon(p, ubicacion, especies):
     if clase not in CLASES_VALIDAS:
         errores.append(f"{ubicacion}: clase desconocida {clase!r}.")
 
-    # 6. Movimientos: debe ser una lista de nombres en texto (str)
+    # 6. Acepta nombres antiguos y el formato actual con nombre y PP guardados
     movs = p.get("movimientos", [])
-    if not isinstance(movs, list) or not all(isinstance(m, str) for m in movs):
-        errores.append(f"{ubicacion}: 'movimientos' debe ser una lista de nombres.")
+    if not isinstance(movs, list):
+        errores.append(f"{ubicacion}: 'movimientos' debe ser una lista.")
+    else:
+        for movimiento in movs:
+            if isinstance(movimiento, str):
+                if movimiento.strip():
+                    continue
+            elif isinstance(movimiento, dict):
+                nombre_movimiento = movimiento.get("nombre")
+                pp = movimiento.get("pp")
+                if (
+                    isinstance(nombre_movimiento, str)
+                    and nombre_movimiento.strip()
+                    and (
+                        pp is None
+                        or (
+                            isinstance(pp, int)
+                            and not isinstance(pp, bool)
+                            and pp >= 0
+                        )
+                    )
+                ):
+                    continue
+
+            errores.append(
+                f"{ubicacion}: movimiento inválido ({movimiento!r})."
+            )
+            break
 
     # 7. Apodo opcional (None o str no vacío de hasta 15 caracteres)
     apodo = p.get("apodo")
